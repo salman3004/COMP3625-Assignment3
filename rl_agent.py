@@ -27,3 +27,26 @@ def update_q_value(q_table, state, action, reward, next_state, alpha, gamma):
     td_error = new_estimate - old_q
 
     q_table[y, x, action] += alpha * td_error
+
+
+def train_agent(gridworld, initial_q_table, lifespan=500, alpha=0.1, gamma=0.9, epsilon=0.1):
+
+    q_table = initial_q_table.copy()
+
+    state = gridworld.reset()
+    actions = gridworld.get_actions()
+    total_reward = 0
+
+    for _ in range(lifespan):
+
+        action = select_action(q_table, state, epsilon)
+
+        next_state, reward = gridworld.step(actions[action])
+
+        update_q_value(q_table, state, action, reward, next_state, alpha, gamma)
+
+        total_reward += reward
+
+        state = next_state
+
+    return total_reward, q_table
