@@ -63,6 +63,21 @@ def mutate(child):
     return child
 
 
+# Create a new generation of agents
+def create_next_generation(population, fitness):
+    new_population = []
+
+    while len(new_population) < POPULATION_SIZE:
+        parent1, parent2 = select_parents(population, fitness)
+
+        child = crossover(parent1, parent2)
+
+        child = mutate(child)
+
+        new_population.append(child)
+
+    return new_population
+
 # Test genetic algorithm
 if __name__ == "__main__":
     population = create_population()
@@ -82,17 +97,26 @@ if __name__ == "__main__":
     # Test crossover
     child = crossover(parent1, parent2)
 
-    print("Child shape:", child.shape)
-
-    # Check that the child inherited values from its parents
     assert np.all((child == parent1) | (child == parent2))
+
+    print("Child shape:", child.shape)
 
     # Test mutation
     mutated_child = mutate(child)
 
     print("Mutated child shape:", mutated_child.shape)
-
     print("Number of mutated values:",
           np.count_nonzero(child != mutated_child))
+
+    # Test next generation
+    new_population = create_next_generation(population, fitness)
+
+    print("New population size:", len(new_population))
+    print("New Q-table shape:", new_population[0].shape)
+
+    assert len(new_population) == POPULATION_SIZE
+
+    assert all(agent.shape == (GRID_SIZE, GRID_SIZE, NUM_ACTIONS)
+               for agent in new_population)
 
     print("All tests completed")
