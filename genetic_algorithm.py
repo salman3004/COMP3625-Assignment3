@@ -41,16 +41,29 @@ def select_parents(population, fitness):
     return parents[0], parents[1]
 
 
-# Test population creation
-if __name__ == "__main__":
-    population = create_population()
+#combine two parents to create a child
+def crossover(parent1, parent2):
+    mask = np.random.rand(*parent1.shape) < 0.5
 
-    print("Population size:", len(population))
-    print("Q-table shape:", population[0].shape)
-    print("First agent's Q-table:")
-    print(population[0])
+    child = np.where(mask, parent1, parent2)
 
-    # Test genetic algorithm
+    return child
+
+
+#randomly change some of the child's Q-values
+def mutate(child):
+    child = child.copy()
+
+    mask = np.random.rand(*child.shape) < MUTATION_RATE
+
+    child[mask] += np.random.uniform(
+        -0.1, 0.1, size=np.sum(mask)
+    )
+
+    return child
+
+
+# Test genetic algorithm
 if __name__ == "__main__":
     population = create_population()
 
@@ -60,10 +73,26 @@ if __name__ == "__main__":
     # Temporary fitness scores for testing
     fitness = np.random.randint(0, 100, POPULATION_SIZE)
 
-    print("Fitness scores:", fitness)
-
     # Test parent selection
     parent1, parent2 = select_parents(population, fitness)
 
     print("Parent 1 shape:", parent1.shape)
     print("Parent 2 shape:", parent2.shape)
+
+    # Test crossover
+    child = crossover(parent1, parent2)
+
+    print("Child shape:", child.shape)
+
+    # Check that the child inherited values from its parents
+    assert np.all((child == parent1) | (child == parent2))
+
+    # Test mutation
+    mutated_child = mutate(child)
+
+    print("Mutated child shape:", mutated_child.shape)
+
+    print("Number of mutated values:",
+          np.count_nonzero(child != mutated_child))
+
+    print("All tests completed")
