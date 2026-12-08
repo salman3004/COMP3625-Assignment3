@@ -6,4 +6,9 @@ Agents were made using a location based Q-learning algorithm. They used a episol
 
 Our results showed us that the average fitness increased from 0 to 52.25 and the maximum value was 59. The early generations relied on learning to reach their goal, but later generations were able to reach their goals before the learning process. In generation 50, agents reached their goals an average of 47 times before learning and 62 times after the learning process. The agents changed their perferred directoins way less as generations  progressed, decreasing from 11% to 4.5% suggesting that later generations were born with better knowledge of how to move around the maze.
 
-Overall, these results show that agents were born with a better understanding of how to reach the goal showing early signs of the Baldwin effect but these results do not conclusively show the Baldwin effect because we only tested one fixed environment so we cannot be completely certain whether learning contributed to the inherited behaviours.
+However, all of these findings indicate that the agents were born with an increased knowledge of how to accomplish their goal and thus exhibited early signs of the Baldwin effect, but these findings do not necessarily prove the Baldwin effect, as we only tested one constant environment and therefore cannot fully determine the contribution of learning to the inherited behavior.
+
+
+Figures
+Figure 1: Average and best fitness across 50 generations. The increasing average fitness shows that the population improved through evolution.
+Figure 2: Average number of goals reached before and after learning. Later generations increasingly demonstrate goal-reaching behaviour before learning, suggesting possible genetic assimilation.
