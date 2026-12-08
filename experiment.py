@@ -89,6 +89,87 @@ def plot_policy_change(history):
     plt.show()
 
 
+# compare behaviour before and after learning
+def evaluate_behaviour(history, evaluate_agent):
+    results = []
+
+    for entry in history:
+        initial_results = []
+        learned_results = []
+
+        for initial_q, learned_q in zip(
+            entry["initial_population"],
+            entry["learned_population"]
+        ):
+            initial_results.append(
+                evaluate_agent(initial_q.copy())
+            )
+
+            learned_results.append(
+                evaluate_agent(learned_q.copy())
+            )
+
+        results.append({
+            "generation": entry["generation"],
+
+            "initial_hazards": np.mean([
+                r["hazards"] for r in initial_results
+            ]),
+
+            "learned_hazards": np.mean([
+                r["hazards"] for r in learned_results
+            ]),
+
+            "initial_goals": np.mean([
+                r["goals"] for r in initial_results
+            ]),
+
+            "learned_goals": np.mean([
+                r["goals"] for r in learned_results
+            ])
+        })
+
+    return results
+
+
+# plot hazard and goal comparisons
+def plot_behaviour(results):
+    generations = [
+        r["generation"] for r in results
+    ]
+
+    metrics = [
+        ("hazards", "Hazard Encounters"),
+        ("goals", "Goals Reached")
+    ]
+
+    for metric, label in metrics:
+        initial = [
+            r["initial_" + metric] for r in results
+        ]
+
+        learned = [
+            r["learned_" + metric] for r in results
+        ]
+
+        plt.figure(figsize=(10, 6))
+
+        plt.plot(generations, initial,
+                 label="Before Learning")
+
+        plt.plot(generations, learned,
+                 label="After Learning")
+
+        plt.xlabel("Generation")
+        plt.ylabel(label)
+        plt.title(label + " Across Generations")
+        plt.legend()
+        plt.grid(True)
+        plt.tight_layout()
+
+        plt.savefig(metric + "_comparison.png")
+        plt.show()
+
     # temporary testing
 if __name__ == "__main__":
     from genetic_algorithm import run_evolution
@@ -103,9 +184,29 @@ if __name__ == "__main__":
 
         return total_reward, learned_q
 
+    # mock behaviour evaluation for testing only
+    def mock_evaluate_agent(q_table):
+        return {
+            "hazards": np.random.randint(0, 30),
+            "goals": np.random.randint(0, 50)
+        }
+
+    # run the genetic algorithm
     final_population, history = run_evolution(
         mock_train_agent
     )
 
+    # plot fitness and policy changes
     plot_fitness(history)
     plot_policy_change(history)
+
+    # test behaviour analysis
+    results = evaluate_behaviour(
+        history, mock_evaluate_agent
+    )
+
+    assert len(results) == len(history)
+
+    plot_behaviour(results)
+
+    print("All tests completed")
