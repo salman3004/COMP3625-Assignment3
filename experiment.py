@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
-
+from gridworld import GridWorld
+from genetic_algorithm import GRID_SIZE, LIFESPAN
 
 # plot fitness across generations
 def plot_fitness(history):
@@ -89,6 +90,37 @@ def plot_policy_change(history):
     plt.show()
 
 
+# evaluate an agent without learning
+def evaluate_agent(q_table, world):
+    state = world.reset()
+
+    hazards = 0
+    goals = 0
+
+    actions = world.get_actions()
+
+    for i in range(LIFESPAN):
+        x = state["x"]
+        y = state["y"]
+
+        # choose the action with the highest q-value
+        action_index = np.argmax(q_table[y, x])
+        action = actions[action_index]
+
+        state, reward = world.step(action)
+
+        # count hazard penalties and goals
+        if reward == -1:
+            hazards += 1
+
+        elif reward == 1:
+            goals += 1
+
+    return {
+        "hazards": hazards,
+        "goals": goals
+    }
+
 # compare behaviour before and after learning
 def evaluate_behaviour(history, evaluate_agent):
     results = []
@@ -174,7 +206,17 @@ def plot_behaviour(results):
 if __name__ == "__main__":
     from genetic_algorithm import run_evolution
 
-    # mock agent for testing only
+    # create a fixed gridworld
+    world = GridWorld(
+        size=GRID_SIZE,
+        wall_probability=0.2,
+        hazard_probability=0.1,
+        state_includes_location=True,
+        state_includes_sensory=False,
+        randomize_each_trial=False
+    )
+
+    # mock training for testing only
     def mock_train_agent(q_table, lifespan):
         total_reward = np.random.randint(-50, 100)
 
@@ -184,29 +226,32 @@ if __name__ == "__main__":
 
         return total_reward, learned_q
 
-    # mock behaviour evaluation for testing only
-    def mock_evaluate_agent(q_table):
-        return {
-            "hazards": np.random.randint(0, 30),
-            "goals": np.random.randint(0, 50)
-        }
+    # evaluate agents in the same world
+    def test_evaluate_agent(q_table):
+        return evaluate_agent(q_table, world)
 
     # run the genetic algorithm
     final_population, history = run_evolution(
         mock_train_agent
     )
 
-    # plot fitness and policy changes
-    plot_fitness(history)
-    plot_policy_change(history)
+    # test real gridworld evaluation
+    test_q = final_population[0].copy()
 
-    # test behaviour analysis
+    print("Agent evaluation:",
+          test_evaluate_agent(test_q))
+
+    assert np.array_equal(test_q, final_population[0])
+
+    # compare initial and learned behaviour
     results = evaluate_behaviour(
-        history, mock_evaluate_agent
+        history, test_evaluate_agent
     )
 
     assert len(results) == len(history)
 
+    plot_fitness(history)
+    plot_policy_change(history)
     plot_behaviour(results)
 
     print("All tests completed")
