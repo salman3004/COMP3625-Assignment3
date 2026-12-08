@@ -1,7 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import random
+
 from gridworld import GridWorld
 from genetic_algorithm import GRID_SIZE, LIFESPAN
+from genetic_algorithm import run_evolution
+from rl_agent import train_agent
 
 # plot fitness across generations
 def plot_fitness(history):
@@ -202,9 +206,12 @@ def plot_behaviour(results):
         plt.savefig(metric + "_comparison.png")
         plt.show()
 
-    # temporary testing
+   # run the experiment
 if __name__ == "__main__":
-    from genetic_algorithm import run_evolution
+
+    # set random seeds
+    np.random.seed(42)
+    random.seed(42)
 
     # create a fixed gridworld
     world = GridWorld(
@@ -216,42 +223,29 @@ if __name__ == "__main__":
         randomize_each_trial=False
     )
 
-    # mock training for testing only
-    def mock_train_agent(q_table, lifespan):
-        total_reward = np.random.randint(-50, 100)
-
-        learned_q = q_table + np.random.uniform(
-            -0.1, 0.1, q_table.shape
+    # train an agent using q-learning
+    def train(q_table, lifespan):
+        return train_agent(
+            world, q_table, lifespan
         )
 
-        return total_reward, learned_q
-
-    # evaluate agents in the same world
-    def test_evaluate_agent(q_table):
+    # evaluate an agent without learning
+    def evaluate(q_table):
         return evaluate_agent(q_table, world)
 
     # run the genetic algorithm
     final_population, history = run_evolution(
-        mock_train_agent
+        train
     )
 
-    # test real gridworld evaluation
-    test_q = final_population[0].copy()
-
-    print("Agent evaluation:",
-          test_evaluate_agent(test_q))
-
-    assert np.array_equal(test_q, final_population[0])
-
-    # compare initial and learned behaviour
+    # compare behaviour before and after learning
     results = evaluate_behaviour(
-        history, test_evaluate_agent
+        history, evaluate
     )
 
-    assert len(results) == len(history)
-
+    # generate the experiment graphs
     plot_fitness(history)
     plot_policy_change(history)
     plot_behaviour(results)
 
-    print("All tests completed")
+    print("Experiment completed")
